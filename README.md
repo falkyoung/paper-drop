@@ -10,6 +10,8 @@ I built this for my own workflow. I read and annotate papers in Obsidian and onl
 metadata. I wanted that part to happen inside the vault, on whichever computer I'm using, without a background service
 or a script to run.
 
+![Dropping a PDF into the vault, opening its note, and quoting from the paper](images/demo.gif)
+
 It's desktop only for now.
 
 ## How to use it
@@ -22,6 +24,16 @@ If a paper isn't found, or the wrong one was, open its note and run **Look up me
 ID**. **Import new PDFs now** starts an import by hand.
 
 Folder names, the PDF name and the properties of new notes can be changed in the settings.
+
+## Works well with
+
+Paper Drop doesn't need any other plugins. These two are part of my own setup:
+
+- [PDF++](https://github.com/RyotaUshio/obsidian-pdf-plus) for highlighting and quoting. In the GIF, everything after
+  opening the PDF is PDF++.
+- [Custom Selectors](https://github.com/hodie/obsidian-custom-selectors) for a reading status you pick from a dropdown.
+  Add a selector called `selector.status` in its settings. Then replace `status: unread` with `selector.status: unread`
+  under "Your own properties" in the Paper Drop settings.
 
 ## Good to know
 
@@ -58,3 +70,6 @@ Written with a lot of help from Claude Code.
 ## License
 
 [MIT](LICENSE)
+
+The paper in the GIF is [SkyDreamer](https://arxiv.org/abs/2510.14783) by Verraest et al.
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
