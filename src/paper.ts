@@ -267,6 +267,12 @@ export function bibKeys(bib: string): string[] {
   return [...bib.matchAll(/^\s*@\w+\{([^,\s]+),/gm)].map((m) => m[1] ?? "");
 }
 
+/** DOIs and arXiv IDs of all entries, normalized. */
+export function bibIds(bib: string): Set<string> {
+  const values = [...bib.matchAll(/^\s*(?:doi|eprint)\s*=\s*["{]+([^"{}]+)/gim)].map((m) => m[1] ?? "");
+  return new Set(values.map((id) => norm(id.replace(/^.*10\.48550\/arxiv\./i, "").replace(/^https?:\/\/(dx\.)?doi\.org\//i, ""))));
+}
+
 /** Add an entry, in place of the one with oldKey if there is one. */
 export function putBibEntry(bib: string, entry: string, oldKey = ""): string {
   if (oldKey) {

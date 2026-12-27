@@ -7,12 +7,12 @@ Drop a paper's PDF into a folder in your [Obsidian](https://obsidian.md) vault a
 - an entry in a `references.bib`
 
 I built this for my own workflow. I read and annotate papers in Obsidian and only used a reference manager to get the
-metadata. I wanted that part to happen inside the vault, on whichever computer I'm using, without a background service
+metadata. I wanted that part to happen inside the vault, on whichever device I'm using, without a background service
 or a script to run.
 
 ![Dropping a PDF into the vault, opening its note, and quoting from the paper](images/demo.gif)
 
-It's desktop only for now.
+It works on desktop and iPad. I haven't tried it on a phone yet.
 
 ## How to use it
 
@@ -43,8 +43,8 @@ Paper Drop doesn't need any other plugins. These two are part of my own setup:
 - PDFs that are linked from other notes are not renamed or moved.
 - Importing doesn't change existing notes. The lookup command overwrites the metadata of the open note, but not your
   text or your own properties.
-- If you delete a note but keep its PDF, the PDF is imported again.
-- If you sync your vault, turn on automatic import on one device only.
+- To import a paper again, delete its note and its BibTeX entry.
+- If you sync your vault, turn on automatic import on one device only, and let the sync finish before importing by hand.
 
 ## Network use
 
@@ -65,7 +65,7 @@ npm test
 Bug reports are welcome, ideally with the DOI or arXiv ID of the paper. This is a spare-time project, so it may take me
 a while to answer.
 
-Written with a lot of help from Claude Code.
+Created with Claude Code.
 
 ## License
 

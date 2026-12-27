@@ -3,7 +3,7 @@ import {
   requestUrl, Setting, stringifyYaml, type TAbstractFile, TFile,
 } from "obsidian";
 import {
-  abstractFromPdf, bibKeys, bibtexFor, citekeyFor, embeddedTitle, fileNameFor, identify, lookUp, norm,
+  abstractFromPdf, bibIds, bibKeys, bibtexFor, citekeyFor, embeddedTitle, fileNameFor, identify, lookUp, norm,
   type Paper, paperProperties, putBibEntry, safeFileName,
 } from "./paper.ts";
 import { type PdfJs, readPdf } from "./pdf.ts";
@@ -17,6 +17,8 @@ interface Library {
   byTitle: Map<string, TFile>;
   byDoi: Map<string, TFile>;
   keys: Set<string>;
+  /** DOIs and arXiv IDs in the bibliography. */
+  bibIds: Set<string>;
 }
 
 export default class PaperDropPlugin extends Plugin {
@@ -26,6 +28,8 @@ export default class PaperDropPlugin extends Plugin {
   private queue: Promise<unknown> = Promise.resolve();
   private retryTimer: number | null = null;
   private failedBefore = false;
+  /** PDFs whose paper is in the bibliography but has no note. */
+  private withoutNote = new Set<string>();
   private lastArxivRequest = 0;
   private importSoon = debounce(() => void this.importAll(false), 2000, true);
 
@@ -124,7 +128,7 @@ export default class PaperDropPlugin extends Plugin {
   }
 
   private async readLibrary(root: string): Promise<Library> {
-    const library: Library = { pdfNames: new Set(), byTitle: new Map(), byDoi: new Map(), keys: new Set() };
+    const library: Library = { pdfNames: new Set(), byTitle: new Map(), byDoi: new Map(), keys: new Set(), bibIds: new Set() };
     for (const note of this.app.vault.getMarkdownFiles()) {
       if (!note.path.startsWith(normalizePath(root) + "/")) continue;
       // read the files themselves: the metadata cache may still be incomplete at startup
@@ -141,7 +145,11 @@ export default class PaperDropPlugin extends Plugin {
       if (key) library.keys.add(key);
     }
     const bib = this.app.vault.getFileByPath(this.path(root, this.settings.bibFile));
-    if (bib) for (const key of bibKeys(await this.app.vault.read(bib))) library.keys.add(key);
+    if (bib) {
+      const text = await this.app.vault.read(bib);
+      for (const key of bibKeys(text)) library.keys.add(key);
+      library.bibIds = bibIds(text);
+    }
     return library;
   }
 
@@ -206,7 +214,7 @@ export default class PaperDropPlugin extends Plugin {
     const ownProperties = parseYaml(this.settings.ownProperties) as Record<string, unknown> | null;
     let found = 0;
     for (const pdf of pdfs) {
-      if (library.pdfNames.has(pdf.name)) continue;
+      if (library.pdfNames.has(pdf.name) || (!byHand && this.withoutNote.has(pdf.path))) continue;
       found++;
       await this.importPdf(root, library, pdf, ownProperties, byHand);
     }
@@ -235,6 +243,14 @@ export default class PaperDropPlugin extends Plugin {
         await this.ensureFolder(duplicates);
         await this.app.fileManager.renameFile(pdf, this.freePath(duplicates, pdf.basename, "pdf"));
         new Notice(`Already in your library: ${twin.basename}`);
+        return;
+      }
+      // imported before, but the note is missing: probably it has not been synced to this device yet
+      if ([paper.doi, paper.arxiv].some((id) => id && library.bibIds.has(norm(id)))) {
+        this.withoutNote.add(pdf.path);
+        new Notice(`Not imported: ${paper.title}\nIt is in ${this.settings.bibFile}, but has no note here. `
+          + "If your vault is still syncing, wait for it to finish. If you deleted the note, "
+          + "delete the BibTeX entry too and import again.", 12000);
         return;
       }
       paper.abstract ||= abstractFromPdf(content.text);
