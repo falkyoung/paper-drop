@@ -17,7 +17,7 @@ It works on desktop and iPad. I haven't tried it on a phone yet.
 ## How to use it
 
 1. In the settings, choose your paper folder. The default is `Papers`.
-2. Put PDFs into the `_pdfs` folder inside it.
+2. Create a `_pdfs` folder inside it and put your PDFs there.
 3. New notes show up in `Papers/Inbox`. Move them anywhere within the paper folder.
 
 If a paper isn't found, or the wrong one was, open its note and run **Look up metadata for this note by DOI or arXiv

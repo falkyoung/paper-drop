@@ -199,8 +199,11 @@ export default class PaperDropPlugin extends Plugin {
         const later = this.autoImport ? ` Trying again in ${RETRY_MINUTES} minutes.` : "";
         if (byHand || !this.failedBefore) new Notice(`Paper import stopped: ${messageOf(failure)}.${later}`);
         if (this.autoImport) this.retryTimer = window.setTimeout(() => void this.importAll(false), RETRY_MINUTES * 60_000);
-      } else if (byHand && !found) {
-        new Notice("No new PDFs.");
+      } else if (byHand) {
+        const missing = this.settings.libraries.map((root) => this.path(root, this.settings.pdfFolder))
+          .filter((path) => !this.app.vault.getFolderByPath(path));
+        if (missing.length) new Notice(`Folder not found: ${missing.join(", ")}\nCreate it and put your PDFs there.`, 8000);
+        else if (!found) new Notice("No new PDFs.");
       }
       this.failedBefore = failure !== null;
     });
@@ -211,7 +214,7 @@ export default class PaperDropPlugin extends Plugin {
     const pdfs = folder?.children.filter((f): f is TFile => this.isWatched(f)) ?? [];
     if (!pdfs.length) return 0;
     const library = await this.readLibrary(root);
-    const ownProperties = parseYaml(this.settings.ownProperties) as Record<string, unknown> | null;
+    const ownProperties = parseOwnProperties(this.settings.ownProperties);
     let found = 0;
     for (const pdf of pdfs) {
       if (library.pdfNames.has(pdf.name) || (!byHand && this.withoutNote.has(pdf.path))) continue;
@@ -347,6 +350,20 @@ function asText(value: unknown): string {
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : "unknown error";
+}
+
+function parseOwnProperties(text: string): Record<string, unknown> | null {
+  let value: unknown;
+  try {
+    value = parseYaml(text);
+  } catch {
+    value = text;
+  }
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "object" || Array.isArray(value)) {
+    throw new Error('"Your own properties" in the settings needs lines like "status: unread"');
+  }
+  return value as Record<string, unknown>;
 }
 
 function readProperties(text: string): Record<string, unknown> | null {
