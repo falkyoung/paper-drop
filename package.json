@@ -1,0 +1,25 @@
+{
+  "name": "paper-drop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && node esbuild.config.mjs",
+    "test": "esbuild test/*.ts --bundle --platform=node --format=esm --packages=external --outdir=test/.build --log-level=warning && node --test test/.build/paper.test.js",
+    "corpus": "esbuild test/*.ts --bundle --platform=node --format=esm --packages=external --outdir=test/.build --log-level=warning && node test/.build/corpus.js",
+    "lint": "eslint src"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@xmldom/xmldom": "^0.9.12",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "obsidian": "^1.16.0",
+    "pdfjs-dist": "^6.5.438",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "license": "MIT"
+}
