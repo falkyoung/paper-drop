@@ -36,7 +36,7 @@ export default class PaperDropPlugin extends Plugin {
   async onload(): Promise<void> {
     this.settings = { ...DEFAULT_SETTINGS, ...(await this.loadData()) as Partial<PaperDropSettings> | null };
     const auto: unknown = this.app.loadLocalStorage(AUTO_IMPORT);
-    this.autoImport = typeof auto === "boolean" ? auto : !Platform.isMobile;
+    this.autoImport = auto ? auto !== "off" : !Platform.isMobile; // true: saved by 1.0.1 or earlier
     this.addSettingTab(new PaperDropSettingTab(this.app, this));
 
     this.addCommand({
@@ -75,9 +75,13 @@ export default class PaperDropPlugin extends Plugin {
 
   setAutoImport(on: boolean): void {
     this.autoImport = on;
-    this.app.saveLocalStorage(AUTO_IMPORT, on);
-    if (on) this.importSoon();
-    else this.clearRetry();
+    this.app.saveLocalStorage(AUTO_IMPORT, on ? "on" : "off"); // Obsidian doesn't store false
+    if (on) {
+      this.importSoon();
+    } else {
+      this.importSoon.cancel();
+      this.clearRetry();
+    }
   }
 
   private clearRetry(): void {
