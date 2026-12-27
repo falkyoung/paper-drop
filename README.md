@@ -1,5 +1,7 @@
 # Paper Drop
 
+![Paper Drop: a new note with the paper's metadata](images/preview.png)
+
 Drop a paper's PDF into a folder in your [Obsidian](https://obsidian.md) vault and get:
 
 - the PDF, renamed to `Author - Year - Title.pdf`
@@ -23,7 +25,20 @@ It works on desktop and iPad. I haven't tried it on a phone yet.
 If a paper isn't found, or the wrong one was, open its note and run **Look up metadata for this note by DOI or arXiv
 ID**. **Import new PDFs now** starts an import by hand.
 
-Folder names, the PDF name and the properties of new notes can be changed in the settings.
+### Settings
+
+| Setting | What it does | Example |
+| --- | --- | --- |
+| **Import automatically on this device** | Imports new PDFs as soon as they are in the PDF folder. When off, use **Import new PDFs now**. Each device has its own switch; it's off by default on phones and tablets. | On for your computer, off for your tablet |
+| **Paper folders** | Where your papers are, one folder per line, as a path inside your vault. Each is its own library with its own PDFs, notes and bibliography. | `Papers`<br>`Projects/Thesis/Papers` |
+| **PDF folder** | The folder you put new PDFs into, inside each paper folder. Create it yourself. | `_pdfs` for `Papers/_pdfs` |
+| **Folder for new notes** | Where new notes are created, inside each paper folder. It's created if it doesn't exist. | `Inbox` for `Papers/Inbox` |
+| **Bibliography file** | The BibTeX file for new entries, inside each paper folder. It's created if it doesn't exist. | `references.bib` |
+| **PDF file name** | How PDFs are renamed. You can use `{{author}}`, `{{year}}` and `{{title}}`. | `{{year}} - {{author}} - {{title}}` gives `2024 - Smith et al. - Some Title.pdf` |
+| **Word between two authors** | Used in the PDF name when a paper has exactly two authors. With more, it's "et al." | `and` gives `Smith and Jones`, `&` gives `Smith & Jones` |
+| **Your own properties** | Properties added to every new note, one `name: value` per line (YAML). | `status: unread`<br>`rating:`<br>`tags: [paper]` |
+
+Changes apply to new imports. Existing files stay where they are.
 
 ## Works well with
 
@@ -71,5 +86,5 @@ Created with Claude Code.
 
 [MIT](LICENSE)
 
-The paper in the GIF is [SkyDreamer](https://arxiv.org/abs/2510.14783) by Verraest et al.
+The paper in the images is [SkyDreamer](https://arxiv.org/abs/2510.14783) by Verraest et al.
 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

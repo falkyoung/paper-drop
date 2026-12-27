@@ -1,7 +1,7 @@
 {
   "id": "paper-drop",
   "name": "Paper Drop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "1.8.7",
   "description": "Create a note with metadata and a BibTeX entry for every paper PDF you drop into a folder.",
   "author": "Falk Young",

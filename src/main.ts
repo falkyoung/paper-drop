@@ -1,6 +1,6 @@
 import {
   type App, debounce, getFrontMatterInfo, loadPdfJs, Modal, normalizePath, Notice, parseYaml, Platform, Plugin,
-  requestUrl, Setting, stringifyYaml, type TAbstractFile, TFile,
+  requestUrl, Setting, stringifyYaml, type TAbstractFile, TFile, Vault,
 } from "obsidian";
 import {
   abstractFromPdf, bibIds, bibKeys, bibtexFor, citekeyFor, embeddedTitle, fileNameFor, identify, lookUp, norm,
@@ -129,8 +129,14 @@ export default class PaperDropPlugin extends Plugin {
 
   private async readLibrary(root: string): Promise<Library> {
     const library: Library = { pdfNames: new Set(), byTitle: new Map(), byDoi: new Map(), keys: new Set(), bibIds: new Set() };
-    for (const note of this.app.vault.getMarkdownFiles()) {
-      if (!note.path.startsWith(normalizePath(root) + "/")) continue;
+    const notes: TFile[] = [];
+    const folder = this.app.vault.getFolderByPath(normalizePath(root));
+    if (folder) {
+      Vault.recurseChildren(folder, (file) => {
+        if (file instanceof TFile && file.extension === "md") notes.push(file);
+      });
+    }
+    for (const note of notes) {
       // read the files themselves: the metadata cache may still be incomplete at startup
       const text = await this.app.vault.cachedRead(note);
       const properties = readProperties(text);
